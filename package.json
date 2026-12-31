@@ -26,7 +26,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
-    "@typescript-eslint/parser": "^8.74.0",
+    "@typescript-eslint/parser": "^8.78.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@wildpastry/eslint-config": "^1.8.9",
     "eslint": "^9.39.2",
