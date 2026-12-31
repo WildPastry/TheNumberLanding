@@ -1,4 +1,6 @@
 version: 2
+
+# No target-branch: Dependabot then uses the default branch, main.
 updates:
 
   # Maintain dependencies for GitHub Actions
@@ -6,15 +8,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    target-branch: "develop"
-    labels:
-      - "action dependencies"
-      
+
   # Maintain dependencies for npm
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
-    target-branch: "develop"
-    labels:
-      - "package dependencies"
