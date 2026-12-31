@@ -1,7 +1,7 @@
-import React, { memo, useEffect, useState } from 'react';
+import { type FC, memo, useEffect, useState } from 'react';
 import { IoArrowUp } from 'react-icons/io5';
 
-const ScrollToTop: React.FC = () => {
+const ScrollToTop: FC = () => {
   // Dependencies
   const [isVisible, setIsVisible] = useState<boolean>(false);
 
