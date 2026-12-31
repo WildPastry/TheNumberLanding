@@ -1,0 +1,19 @@
+// Where the built site goes on Cloudflare: only the files in `dist`, no server
+// code. The Deploy action publishes it (README, "Put it live").
+{
+  "name": "mikeparker-onlynumbers",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    // Every page is index.html; the app reads the address.
+    "not_found_handling": "single-page-application"
+  },
+  // The app stores link to both addresses. The action never changes them;
+  // `wrangler deploy` run by hand would.
+  "routes": [
+    { "pattern": "onlynumbers.mikeparker.co.nz/*", "zone_name": "mikeparker.co.nz" },
+    { "pattern": "www.onlynumbers.mikeparker.co.nz", "custom_domain": true }
+  ]
+}

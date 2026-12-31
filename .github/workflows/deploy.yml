@@ -1,0 +1,122 @@
+name: Deploy
+run-name: Deploy | ${{ github.run_id }} | branch - ${{ github.ref_name }}
+
+# Puts what is merged on main live at onlynumbers.mikeparker.co.nz and its www.
+# Actions > Deploy > Run workflow. Nothing else starts it, a merge included.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Everything the site's own packages run happens here, away from the key.
+  build:
+    name: Check and build (no key)
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install packages
+        run: npm ci --ignore-scripts
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Keep the build
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: Put it live
+    needs: build
+    # Holds the key. Only main may use it (README, "Put it live").
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Fetch the build
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
+      - name: Install packages
+        run: npm ci --ignore-scripts
+
+      - name: Mark the build
+        run: echo "$GITHUB_SHA $GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" > dist/version.txt
+
+      # Upload, then switch to that version. Unlike `wrangler deploy`, neither
+      # step can change the site's addresses, so the key needs no access to them.
+      - name: Publish
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          # On a refused key wrangler prints the account's name, which holds an
+          # email address, and these logs are public.
+          hide() { sed -E 's/[[:alnum:]._+-]+@[[:alnum:]-]+\.[[:alnum:].-]+/[hidden]/g'; }
+          uploaded="$RUNNER_TEMP/uploaded.ndjson"
+          WRANGLER_OUTPUT_FILE_PATH="$uploaded" npx --no-install wrangler versions upload --message "$GITHUB_SHA" 2>&1 | hide
+          version=$(grep -o '"version_id":"[^"]*"' "$uploaded" | cut -d '"' -f 4)
+          npx --no-install wrangler versions deploy "$version@100%" --yes --message "$GITHUB_SHA" 2>&1 | hide
+
+      # The mark is new for every run, so an older build can't pass for this one.
+      - name: Check the live site
+        shell: bash
+        run: |
+          mark=$(cat dist/version.txt)
+          script=$(grep -o 'assets/index-[^"]*\.js' dist/index.html)
+          confirm() {
+            local url=$1 want=$2 try
+            for try in {1..12}; do
+              page=$(curl -sS --max-time 10 -w '\nstatus %{http_code}' "$url" || true)
+              if [[ $page == *"$want"* && $page == *'status 200' ]]; then
+                echo "$url is live"
+                return
+              fi
+              sleep 5
+            done
+            echo "::error::Couldn't confirm $url (${page##*$'\n'}). Open it: if it's wrong, README, 'Put it live', says how to go back."
+            exit 1
+          }
+          for site in https://{,www.}onlynumbers.mikeparker.co.nz; do
+            confirm "$site/version.txt" "$mark"
+            for path in home privacy terms; do
+              confirm "$site/$path" "$script"
+            done
+          done
