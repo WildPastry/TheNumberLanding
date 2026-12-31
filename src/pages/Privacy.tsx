@@ -57,9 +57,9 @@ const Privacy: React.FC = (): JSX.Element => {
           If you have any questions or concerns regarding this Privacy Statement
           or the privacy practices of OnlyNumbers, please contact us{' '}
           <a
-            aria-label='Email thenumber@mikeparker.co.nz'
+            aria-label='Email onlynumbers@mikeparker.co.nz'
             className='ml-1 underline hover:text-strawberry'
-            href='mailto:thenumber@mikeparker.co.nz'>
+            href='mailto:onlynumbers@mikeparker.co.nz'>
             here.
           </a>
         </p>
