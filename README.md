@@ -1,4 +1,4 @@
-# TheNumberLanding
+# OnlyNumbersLanding
 
 Landing page for OnlyNumbers
 
