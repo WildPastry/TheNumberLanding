@@ -14,3 +14,21 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      # These only install when they move together.
+      typescript-eslint:
+        patterns:
+          - "typescript-eslint"
+          - "@typescript-eslint/*"
+    # Versions that can't install yet. This also hides their security updates,
+    # so remove each one as soon as its reason is gone.
+    ignore:
+      # eslint-plugin-react stops at ESLint 9:
+      # https://github.com/jsx-eslint/eslint-plugin-react/issues/3977
+      - dependency-name: "eslint"
+        versions: [">=10"]
+      - dependency-name: "@eslint/js"
+        versions: [">=10"]
+      # typescript-eslint needs TypeScript below 6.1.
+      - dependency-name: "typescript"
+        versions: [">=6.1"]
