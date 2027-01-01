@@ -11,7 +11,7 @@ const Badges: React.FC = (): JSX.Element => {
       <a
         aria-label='Download on the App Store (opens in a new tab)'
         className={joinClass(linkButtonBase, focusRing)}
-        href='https://apps.apple.com/us/app/thenumbernz/id6759034720'
+        href='https://apps.apple.com/us/app/onlynumbers/id6759034720'
         rel='noopener noreferrer'
         target='_blank'
         title='Download on the App Store'>
